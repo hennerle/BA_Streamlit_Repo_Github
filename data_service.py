@@ -11,6 +11,15 @@ def get_vehicle_schedule_json():
 def get_flex_message_json():
     return json.load(open("flex_message.json"))
 
+def get_energy_forecast_A():
+    return json.load(open("energiepreisprognose_a.json"))
+
+def get_energy_forecast_B():
+    return json.load(open("energiepreisprognose_b.json"))
+
+def get_energy_forecast_C():
+    return json.load(open("energiepreisprognose_c.json"))
+
 def create_matrix_from_json():
     entries = get_flex_message_json()["payload"]["flexmatrix"]
     hours = []
