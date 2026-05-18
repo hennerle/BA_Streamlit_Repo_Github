@@ -8,6 +8,9 @@ from datetime import datetime
 def get_vehicle_schedule_json():
     return json.load(open("vehicle_schedule.json"))
 
+def get_vehicle_schedule_2_json():
+    return json.load(open("vehicle_schedule_2.json"))
+
 def get_flex_message_json():
     return json.load(open("flex_message.json"))
 

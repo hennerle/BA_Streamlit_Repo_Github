@@ -39,4 +39,5 @@ def select_model(selected_key):
     for key in keys:
         if key != selected_key:
             st.session_state[key] = False
-
+        else:
+            st.session_state[key] = True

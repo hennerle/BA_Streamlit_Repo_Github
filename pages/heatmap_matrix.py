@@ -16,69 +16,96 @@ with st.expander("Beschreibung Ermittlung der Flexibilitäten und Darstellung al
     st.write("Auf Basis dieser Ladekurven werden anschließend die Flexibilitäten (Abblidung 2) ermittelt. Dabei handelt es sich um alle möglichen Verschiebungen der Ladeleistung während die Fahrzeuge an der Ladesäule stehen. Jedes Fahrzeug soll trotz Anpassung der Ladekurve denselben End-Ladezustand wie ursprünglich geplant erreichen..")
 
 col1, col2 = st.columns([1, 1])
+with col1:
+    col_choose_schedule_button_1, col_choose_schedule_button_2 = st.columns(2)
+    with col_choose_schedule_button_1:
+        if st.button("Schedule 1", use_container_width=True):
+            st.session_state['schedule_button_chosen'] = True
+            st.session_state['button_col_choose_schedule_button_2_pressed'] = False
+            st.session_state['button_col_choose_schedule_button_1_pressed'] = True
+    with col_choose_schedule_button_2:
+        if st.button("Schedule 2", use_container_width=True):
+            st.session_state['schedule_button_chosen'] = True
+            st.session_state['button_col_choose_schedule_button_1_pressed'] = False
+            st.session_state['button_col_choose_schedule_button_2_pressed'] = True    
+    if not st.session_state.get('schedule_button_chosen', True):
+        st.warning("Bitte einen Fahrplan auswählen.")
+
+
+
 
 flex_data = data_service.get_flex_message_json()
 flex_matrix_heatmap = None
-vehicle_data = data_service.get_vehicle_schedule_json()
+
+if st.session_state.get('button_col_choose_schedule_button_1_pressed', False):
+    charging_schedule_data = data_service.get_vehicle_schedule_json()
+
+if st.session_state.get('button_col_choose_schedule_button_2_pressed', False):
+    charging_schedule_data = data_service.get_vehicle_schedule_2_json()
 
 hours = []
 
-def build_row_vehicles(vehicle_entries):
-    row = {}
-    for entry in vehicle_entries:
-        time = datetime.fromisoformat(entry["time"]).strftime("%H:%M")
-        row[time] = entry["value"]
-    return row
+if st.session_state.get('button_col_choose_schedule_button_2_pressed', False) or st.session_state.get('button_col_choose_schedule_button_1_pressed', False):
+    def build_row_vehicles(vehicle_entries):
+        row = {}
+        for entry in vehicle_entries:
+            time = datetime.fromisoformat(entry["time"]).strftime("%H:%M")
+            row[time] = entry["value"]
+        return row
 
-row1 = build_row_vehicles(vehicle_data["vehicle-1"])
-row2 = build_row_vehicles(vehicle_data["vehicle-2"])
+    row1 = build_row_vehicles(charging_schedule_data["vehicle-1"])
+    row2 = build_row_vehicles(charging_schedule_data["vehicle-2"])
 
-data_frame_vehicles = pd.DataFrame([row1, row2], index=["Fahrzeug A", "Fahrzeug B"])
-data_frame_vehicles = data_frame_vehicles.reindex(sorted(data_frame_vehicles.columns), axis=1)
+    data_frame_vehicles = pd.DataFrame([row1, row2], index=["Fahrzeug A", "Fahrzeug B"])
+    data_frame_vehicles = data_frame_vehicles.reindex(sorted(data_frame_vehicles.columns), axis=1)
 
-aggregated = data_frame_vehicles.sum()
+    aggregated = data_frame_vehicles.sum()
 
 
-quarter_hours = []
-quarter_labels = []
+    quarter_hours = []
+    quarter_labels = []
 
-for hour, value in zip(aggregated.index, aggregated.values):
-    h = int(hour[:2]) 
-    for minute in [0, 15, 30, 45]:
-        quarter_labels.append(f"{h:02d}:{minute:02d}")
-        quarter_hours.append(value)
+    for hour, value in zip(aggregated.index, aggregated.values):
+        h = int(hour[:2]) 
+        for minute in [0, 15, 30, 45]:
+            quarter_labels.append(f"{h:02d}:{minute:02d}")
+            quarter_hours.append(value)
 
-aggregated_quarter = pd.Series(quarter_hours, index=quarter_labels)
+    aggregated_quarter = pd.Series(quarter_hours, index=quarter_labels)
 
-fig = go.Figure()
+    fig = go.Figure()
 
-fig.add_trace(go.Scatter(
-    x=aggregated_quarter.index,
-    y=aggregated_quarter.values,
-    mode="lines",
-    line=dict(shape="hv", width=2, color="royalblue"), 
-    fill="tozeroy",
-    fillcolor="rgba(65, 105, 225, 0.2)",
-    name="Gesamt Ladeleistung",
-))
+    fig.add_trace(go.Scatter(
+        x=aggregated_quarter.index,
+        y=aggregated_quarter.values,
+        mode="lines",
+        line=dict(shape="hv", width=2, color="royalblue"), 
+        fill="tozeroy",
+        fillcolor="rgba(65, 105, 225, 0.2)",
+        name="Gesamt Ladeleistung",
+    ))
 
-fig.add_hline(
-    y=20,
-    line_dash="dash",
-    line_color="red",
-    annotation_text="Ladelimit 20 kW",
-    annotation_position="top left",
-)
+    fig.add_hline(
+        y=20,
+        line_dash="dash",
+        line_color="red",
+        annotation_text="Ladelimit 20 kW",
+        annotation_position="top left",
+    )
 
-fig.update_layout(
-    xaxis_title="Uhrzeit",
-    yaxis_title="Leistung [kW]",
-    height=400,
-)
+    fig.update_layout(
+        xaxis_title="Uhrzeit",
+        yaxis_title="Leistung [kW]",
+        height=400,
+    )
 
-with col1:
-    st.plotly_chart(fig, width="stretch")
-    st.text("Abbildung 1: Baseline Fahrplan (Depot-Optimizer)")
+    with col1:
+        st.plotly_chart(fig, width="stretch")
+        st.text("Abbildung 1: Baseline Fahrplan (Depot-Optimizer)")
+
+
+
+
 
 
 energy_forecast_a = data_service.get_energy_forecast_A()
@@ -88,39 +115,51 @@ energy_forecast_c = data_service.get_energy_forecast_C()
 with col1:
     st.title("Strompreisprognosen")
 
+    col_choose_forecast_button_1, col_choose_forecast_button_2, col_choose_forecast_button_3 = st.columns(3)
+
+    with col_choose_forecast_button_1:
+        if st.button("Option A", use_container_width=True):
+            st.session_state['button_b_pressed'] = False
+            st.session_state['button_c_pressed'] = False
+            st.session_state['button_a_pressed'] = True
+
+
+    with col_choose_forecast_button_2:
+        if st.button("Option B", use_container_width=True):
+            st.session_state['button_a_pressed'] = False
+            st.session_state['button_c_pressed'] = False            
+            st.session_state['button_b_pressed'] = True
+
+    with col_choose_forecast_button_3:
+        if st.button("Option C", use_container_width=True):
+            st.session_state['button_a_pressed'] = False
+            st.session_state['button_b_pressed'] = False
+            st.session_state['button_c_pressed'] = True
+
+
+
 
 for key in ["model_a", "model_b", "model_c"]:
     if key not in st.session_state:
         st.session_state[key] = False
+
 with col1:
-    with st.expander("Modell A", expanded=False):
+    if st.session_state.get('button_a_pressed', False):
         energy_forecast_service.create_chart(energy_forecast_a)
-        st.checkbox(
-            "Prognose A verwenden",
-            key="model_a",
-            on_change=energy_forecast_service.select_model,
-            args=("model_a",)
-        )
+        st.text("Abbildung: Strompreisoption A")
+        energy_forecast_service.select_model("model_a")
 
 with col1:
-    with st.expander("Modell B", expanded=False):
+    if st.session_state.get('button_b_pressed', False):
         energy_forecast_service.create_chart(energy_forecast_b)
-        st.checkbox(
-            "Prognose B verwenden",
-            key="model_b",
-            on_change=energy_forecast_service.select_model,
-            args=("model_b",)
-        )
+        st.text("Abbildung: Strompreisoption B")
+        energy_forecast_service.select_model("model_b")
 
 with col1:
-    with st.expander("Modell C", expanded=False):
+    if st.session_state.get('button_c_pressed', False):
         energy_forecast_service.create_chart(energy_forecast_c)
-        st.checkbox(
-            "Prognose C verwenden",
-            key="model_c",
-            on_change=energy_forecast_service.select_model,
-            args=("model_c",)
-        )
+        st.text("Abbildung: Strompreisoption C")
+        energy_forecast_service.select_model("model_c")
 
 if st.session_state["model_a"]:
     selected_forecast = energy_forecast_a
