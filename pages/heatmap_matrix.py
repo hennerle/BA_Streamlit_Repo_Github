@@ -20,15 +20,15 @@ with col1:
     col_choose_schedule_button_1, col_choose_schedule_button_2 = st.columns(2)
     with col_choose_schedule_button_1:
         if st.button("Schedule 1", use_container_width=True):
-            st.session_state['schedule_button_chosen'] = True
+            st.session_state['schedule_button_chosen'] = False
             st.session_state['button_col_choose_schedule_button_2_pressed'] = False
             st.session_state['button_col_choose_schedule_button_1_pressed'] = True
     with col_choose_schedule_button_2:
         if st.button("Schedule 2", use_container_width=True):
-            st.session_state['schedule_button_chosen'] = True
+            st.session_state['schedule_button_chosen'] = False
             st.session_state['button_col_choose_schedule_button_1_pressed'] = False
             st.session_state['button_col_choose_schedule_button_2_pressed'] = True    
-    if not st.session_state.get('schedule_button_chosen', True):
+    if st.session_state.get('schedule_button_chosen', True):
         st.warning("Bitte einen Fahrplan auswählen.")
 
 
@@ -169,7 +169,8 @@ elif st.session_state["model_c"]:
     selected_forecast = energy_forecast_c
 else:
     selected_forecast = None
-    st.warning("Bitte eine Prognose auswählen.")
+    with col1: 
+        st.warning("Bitte eine Prognose auswählen.")
 
 entries = flex_data["payload"]["flexmatrix"]
 
@@ -306,6 +307,17 @@ if selected_forecast is not None:
 
     @st.fragment
     def heatmap_with_click():
+        if "selected_cell" in st.session_state:
+            x_idx, y_idx = st.session_state["selected_cell"]
+            flex_matrix_heatmap.add_shape(
+                type="rect",
+                x0=x_idx - 0.5,
+                x1=x_idx + 0.5,
+                y0=y_idx - 0.5,
+                y1=y_idx + 0.5,
+                line=dict(color="black", width=2),
+                fillcolor="rgba(0,0,0,0)",
+        )
         clicked = plotly_events(
             flex_matrix_heatmap,
             click_event=True,
@@ -318,14 +330,23 @@ if selected_forecast is not None:
 
         if clicked:
             point = clicked[0]
-            x_idx = times.index(point["x"])
-            y_idx = times.index(point["y"])
-            charging_power_on_click = matrix[y_idx , x_idx] * (-1)
-            st.session_state["last_clicked_cell_data"] = hover_data[y_idx][x_idx]
+            new_cell = (times.index(point["x"]), times.index(point["y"]))
+
+            if new_cell != st.session_state.get("selected_cell"):
+                x_idx, y_idx = new_cell
+                charging_power_on_click = matrix[y_idx, x_idx] * (-1)
+                st.session_state["last_clicked_cell_data"] = hover_data[y_idx][x_idx]
+                st.session_state["selected_cell"] = new_cell
+                st.session_state["charging_power_on_click"] = charging_power_on_click
+                st.rerun()
+
 
         pairs = list(zip(aggregated_quarter.index, aggregated_quarter.values))
 
         if st.session_state.get("last_clicked_cell_data"):
+            x_idx, y_idx = st.session_state["selected_cell"]
+            charging_power_on_click = st.session_state["charging_power_on_click"]
+            
             x_1, y_1 = pairs[x_idx]
             pairs[x_idx] = (x_1, y_1 + charging_power_on_click)
 
