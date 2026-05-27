@@ -311,8 +311,6 @@ if selected_forecast is not None:
     def heatmap_with_click():
 
         def get_cell_color(value, data_min, data_max, midpoint=0):
-            """Exakte Plotly-Normalisierung mit symmetrischem Midpoint."""
-            # Plotly setzt zmin/zmax symmetrisch um midpoint
             max_abs = max(abs(data_min - midpoint), abs(data_max - midpoint))
             zmin = midpoint - max_abs
             zmax = midpoint + max_abs
