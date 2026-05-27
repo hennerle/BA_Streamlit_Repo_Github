@@ -7,6 +7,7 @@ from datetime import datetime
 import data_service
 import energy_forecast_service
 import plotly.graph_objects as go
+import plotly.colors as pc
 from streamlit_plotly_events import plotly_events
 
 st.set_page_config(layout="wide")
@@ -277,7 +278,8 @@ if selected_forecast is not None:
         display_data,
         labels=dict(x="Entladen", y="Laden", color="Ertrag [€]"),
         aspect="auto",
-        color_continuous_scale="Blues",
+        color_continuous_scale="RdYlGn",
+        color_continuous_midpoint=0,
     )
 
     flex_matrix_heatmap.update_traces(xgap=2, ygap=2)
@@ -307,6 +309,23 @@ if selected_forecast is not None:
 
     @st.fragment
     def heatmap_with_click():
+
+        def get_cell_color(value, data_min, data_max, midpoint=0):
+            """Exakte Plotly-Normalisierung mit symmetrischem Midpoint."""
+            # Plotly setzt zmin/zmax symmetrisch um midpoint
+            max_abs = max(abs(data_min - midpoint), abs(data_max - midpoint))
+            zmin = midpoint - max_abs
+            zmax = midpoint + max_abs
+            
+            if zmax == zmin:
+                norm = 0.5
+            else:
+                norm = (value - zmin) / (zmax - zmin)
+            norm = max(0.0, min(1.0, norm))
+            
+            color = pc.sample_colorscale("RdYlGn", [norm])[0]
+            return color
+        
         if "selected_cell" in st.session_state:
             x_idx, y_idx = st.session_state["selected_cell"]
             flex_matrix_heatmap.add_shape(
@@ -342,9 +361,17 @@ if selected_forecast is not None:
 
 
         pairs = list(zip(aggregated_quarter.index, aggregated_quarter.values))
-
+        numeric_cost = np.where(calculated_energy_cost == '', np.nan, calculated_energy_cost).astype(float)
         if st.session_state.get("last_clicked_cell_data"):
             x_idx, y_idx = st.session_state["selected_cell"]
+            cell_value = calculated_energy_cost[y_idx, x_idx]
+            st.write(cell_value)
+            line_color = get_cell_color(
+                cell_value,
+                data_min=np.nanmin(numeric_cost),
+                data_max=np.nanmax(numeric_cost),
+                midpoint=0,
+            )
             charging_power_on_click = st.session_state["charging_power_on_click"]
             
             x_1, y_1 = pairs[x_idx]
@@ -353,6 +380,13 @@ if selected_forecast is not None:
             x_2, y_2 = pairs[y_idx]
             pairs[y_idx] = (x_2, y_2 - charging_power_on_click)
         else: 
+            cell_value = calculated_energy_cost[position_row_highest_earning, position_col_highest_earning]
+            line_color = get_cell_color(
+                cell_value,
+                data_min=np.nanmin(numeric_cost),
+                data_max=np.nanmax(numeric_cost),
+                midpoint=0,
+            )
             x_1, y_1 = pairs[position_row_highest_earning]
             pairs[position_row_highest_earning] = (x_1, y_1 + charging_power_chosen_flexibility)
 
@@ -368,9 +402,9 @@ if selected_forecast is not None:
             x=x_vals,
             y=y_vals,
             mode="lines",
-            line=dict(shape="hv", width=2, color="royalblue"),
+            line=dict(shape="hv", width=2, color=line_color),
             fill="tozeroy",
-            fillcolor="rgba(65, 105, 225, 0.2)",
+            fillcolor=line_color.replace("rgb", "rgba").replace(")", ", 0.2)"),
             name="Gesamt Ladeleistung",
         ))
 
