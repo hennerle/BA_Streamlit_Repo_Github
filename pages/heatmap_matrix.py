@@ -278,7 +278,7 @@ if selected_forecast is not None:
         display_data,
         labels=dict(x="Entladen", y="Laden", color="Ertrag [€]"),
         aspect="auto",
-        color_continuous_scale="RdYlGn",
+        color_continuous_scale="Viridis",
         color_continuous_midpoint=0,
     )
 
@@ -363,7 +363,6 @@ if selected_forecast is not None:
         if st.session_state.get("last_clicked_cell_data"):
             x_idx, y_idx = st.session_state["selected_cell"]
             cell_value = calculated_energy_cost[y_idx, x_idx]
-            st.write(cell_value)
             line_color = get_cell_color(
                 cell_value,
                 data_min=np.nanmin(numeric_cost),
@@ -400,9 +399,9 @@ if selected_forecast is not None:
             x=x_vals,
             y=y_vals,
             mode="lines",
-            line=dict(shape="hv", width=2, color=line_color),
+            line=dict(shape="hv", width=2, color="royalblue"), 
             fill="tozeroy",
-            fillcolor=line_color.replace("rgb", "rgba").replace(")", ", 0.2)"),
+            fillcolor="rgba(65, 105, 225, 0.2)",
             name="Gesamt Ladeleistung",
         ))
 
