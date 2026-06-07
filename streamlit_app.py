@@ -376,7 +376,7 @@ if selected_forecast is not None:
                 st.session_state["charging_power_on_click"] = charging_power_on_click
                 st.rerun()
 
-
+        unchanged_pairs = list(zip(aggregated_quarter.index, aggregated_quarter.values))
         pairs = list(zip(aggregated_quarter.index, aggregated_quarter.values))
         numeric_cost = np.where(calculated_energy_cost == '', np.nan, calculated_energy_cost).astype(float)
         if st.session_state.get("last_clicked_cell_data"):
@@ -395,7 +395,6 @@ if selected_forecast is not None:
 
             x_2, y_2 = pairs[y_idx]
             pairs[y_idx] = (x_2, y_2 - charging_power_on_click)
-            st.write(x_idx)
             highlight_charge = y_idx
             highlight_discharge = x_idx
         else: 
@@ -416,8 +415,6 @@ if selected_forecast is not None:
 
         x_vals = [f"{(i // 4) + 1:02d}:{(i % 4) * 15:02d}" for i in range(len(pairs))]
         y_vals = [p[1] for p in pairs]
-        
-
 
         fig = go.Figure()
 
@@ -430,25 +427,29 @@ if selected_forecast is not None:
             fillcolor="rgba(65, 105, 225, 0.2)",
             name="Gesamt Ladeleistung",
         ))
-
         
+        highlight_color = "rgba(255, 140, 0, 0.5)"
+        highlight_line = "darkorange"
+
         fig.add_trace(go.Scatter(
             x=[x_vals[highlight_charge], x_vals[highlight_charge], x_vals[highlight_charge+1], x_vals[highlight_charge+1]],
-            y=[matrix[highlight_charge, highlight_discharge], y_vals[highlight_charge], y_vals[highlight_charge], matrix[highlight_charge, highlight_discharge]],
+            y=[unchanged_pairs[highlight_charge][1], y_vals[highlight_charge], y_vals[highlight_charge], unchanged_pairs[highlight_charge][1]],
             fill="toself",
-            fillcolor="rgba(0, 180, 0, 0.5)",
-            line=dict(color="green", width=2),
-            name="Laden",
-            showlegend=True,
+            fillcolor=highlight_color,
+            line=dict(color=highlight_line, width=2),
+            mode="lines",
+            name="Änderung des Ladeplans",
+            showlegend=False,  
         ))
 
         fig.add_trace(go.Scatter(
             x=[x_vals[highlight_discharge], x_vals[highlight_discharge], x_vals[highlight_discharge+1], x_vals[highlight_discharge+1]],
-            y=[matrix[highlight_charge, highlight_discharge], y_vals[highlight_discharge], y_vals[highlight_discharge], matrix[highlight_charge, highlight_discharge]],
+            y=[unchanged_pairs[highlight_charge][1], y_vals[highlight_discharge], y_vals[highlight_discharge], unchanged_pairs[highlight_charge][1]],
             fill="toself",
-            fillcolor="rgba(255, 0, 0, 0.5)",
-            line=dict(color="red", width=2),
-            name="Entladen",
+            fillcolor=highlight_color,
+            line=dict(color=highlight_line, width=2),
+            mode="lines",
+            name="Änderung des Ladeplans",
             showlegend=True,
         ))
 
