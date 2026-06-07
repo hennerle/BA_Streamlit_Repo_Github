@@ -18,10 +18,13 @@ def get_energy_forecast_A():
     return json.load(open("energiepreisprognose_a.json"))
 
 def get_energy_forecast_B():
-    return json.load(open("energiepreisprognose_b.json"))
+    return json.load(open("energy_charts_forecast_b.json"))
 
 def get_energy_forecast_C():
-    return json.load(open("energiepreisprognose_c.json"))
+    return json.load(open("energy_charts_forecast_c.json"))
+
+def get_energy__charts_forecast_A():
+    return json.load(open("energy_charts_forecast_a.json"))
 
 def create_matrix_from_json():
     entries = get_flex_message_json()["payload"]["flexmatrix"]

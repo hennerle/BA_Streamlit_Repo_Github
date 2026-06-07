@@ -128,7 +128,7 @@ if st.session_state.get('button_col_choose_schedule_button_2_pressed', False) or
 
 
 
-energy_forecast_a = data_service.get_energy_forecast_A()
+energy_forecast_a = data_service.get_energy__charts_forecast_A()
 energy_forecast_b = data_service.get_energy_forecast_B()
 energy_forecast_c = data_service.get_energy_forecast_C()
 
@@ -263,10 +263,10 @@ if selected_forecast is not None:
                 calculated_energy_cost[i, j] = (preis_laden * (wert / 4)) * (-1) + preis_entladen * (wert / 4)
                 cell_text[i, j] = f"{calculated_energy_cost[i, j]:.2f}€"
                 hover_data[i, j] = (
-                    f"Laden: {min_hour + i // 4:02d}:{(i % 4) * 15:02d} ({preis_laden:.2f} €/kWh)<br>"
-                    f"Entladen: {min_hour + j // 4:02d}:{(j % 4) * 15:02d} ({preis_entladen:.2f} €/kWh)<br>"
+                    f"Laden: {min_hour + i // 4:02d}:{(i % 4) * 15:02d} ({preis_laden:.3f} €/kWh)<br>"
+                    f"Entladen: {min_hour + j // 4:02d}:{(j % 4) * 15:02d} ({preis_entladen:.3f} €/kWh)<br>"
                     f"Ladeleistung: {wert:.2f} kW<br>"
-                    f"Ertrag: {calculated_energy_cost[i, j]:.2f} €<br>"
+                    f"Ertrag: {calculated_energy_cost[i, j]:.3f} €<br>"
                 )
             else:
                 cell_text[i, j] = ""
@@ -395,7 +395,12 @@ if selected_forecast is not None:
 
             x_2, y_2 = pairs[y_idx]
             pairs[y_idx] = (x_2, y_2 - charging_power_on_click)
+            st.write(x_idx)
+            highlight_charge = y_idx
+            highlight_discharge = x_idx
         else: 
+            highlight_charge = position_row_highest_earning
+            highlight_discharge = position_col_highest_earning
             cell_value = calculated_energy_cost[position_row_highest_earning, position_col_highest_earning]
             line_color = get_cell_color(
                 cell_value,
@@ -411,6 +416,8 @@ if selected_forecast is not None:
 
         x_vals = [f"{(i // 4) + 1:02d}:{(i % 4) * 15:02d}" for i in range(len(pairs))]
         y_vals = [p[1] for p in pairs]
+        
+
 
         fig = go.Figure()
 
@@ -422,6 +429,27 @@ if selected_forecast is not None:
             fill="tozeroy",
             fillcolor="rgba(65, 105, 225, 0.2)",
             name="Gesamt Ladeleistung",
+        ))
+
+        
+        fig.add_trace(go.Scatter(
+            x=[x_vals[highlight_charge], x_vals[highlight_charge], x_vals[highlight_charge+1], x_vals[highlight_charge+1]],
+            y=[matrix[highlight_charge, highlight_discharge], y_vals[highlight_charge], y_vals[highlight_charge], matrix[highlight_charge, highlight_discharge]],
+            fill="toself",
+            fillcolor="rgba(0, 180, 0, 0.5)",
+            line=dict(color="green", width=2),
+            name="Laden",
+            showlegend=True,
+        ))
+
+        fig.add_trace(go.Scatter(
+            x=[x_vals[highlight_discharge], x_vals[highlight_discharge], x_vals[highlight_discharge+1], x_vals[highlight_discharge+1]],
+            y=[matrix[highlight_charge, highlight_discharge], y_vals[highlight_discharge], y_vals[highlight_discharge], matrix[highlight_charge, highlight_discharge]],
+            fill="toself",
+            fillcolor="rgba(255, 0, 0, 0.5)",
+            line=dict(color="red", width=2),
+            name="Entladen",
+            showlegend=True,
         ))
 
         fig.add_hline(
