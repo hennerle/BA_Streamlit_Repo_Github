@@ -451,7 +451,7 @@ if selected_forecast is not None:
 
         fig.add_trace(go.Scatter(
             x=[x_vals[highlight_discharge], x_vals[highlight_discharge], x_vals[highlight_discharge+1], x_vals[highlight_discharge+1]],
-            y=[unchanged_pairs[highlight_charge][1], y_vals[highlight_discharge], y_vals[highlight_discharge], unchanged_pairs[highlight_charge][1]],
+            y=[unchanged_pairs[highlight_discharge][1], y_vals[highlight_discharge], y_vals[highlight_discharge], unchanged_pairs[highlight_discharge][1]],
             fill="toself",
             fillcolor=highlight_color,
             line=dict(color=highlight_line, width=2),
