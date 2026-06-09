@@ -22,15 +22,16 @@ st.markdown(hide_sidebar, unsafe_allow_html=True)
 
 with st.expander("Hinweise zu den Elementen und zur Verwendung des Dashboards", expanded=False):
     st.write("1. Baseline-Fahrplan auswählen") 
-    st.write("Wählen Sie zunächst einen Baseline-Fahrplan aus. Dieser stellt die ursprünglich geplanten Ladeleistung eines E-Truck Depots dar und bildet die Grundlage für die folgenden Anpassungen durch die Flexibilitäten.") 
+    st.write("Wählen Sie zunächst einen Baseline-Fahrplan aus. Dieser stellt die ursprünglich geplanten Ladeleistungen eines E-Truck Depots dar und bildet die Grundlage für die folgenden Anpassungen durch die Flexibilitäten.") 
     st.write("2. Strompreisprognose auswählen")
-    st.write("Wählen Sie anschließend die Strompreisprognose aus. Die dargestellten Preise Orientieren sich an Day-Ahead-Strompreisen und haben Einfluss auf die Zellen der Heatmap Flex-Matrix bezüglich der wirtschaftlichen Erträge.")
+    st.write("Wählen Sie anschließend die Strompreisprognose aus. Die dargestellten Preise Orientieren sich an historischen Day-Ahead-Strompreisen und haben Einfluss auf die Zellen der Heatmap Flex-Matrix bezüglich der wirtschaftlichen Erträge.")
     st.write("3. Flexibilitätsraum/Flex-Matrix")
     st.write("Die Heatmap stellt den Flexibilitätsraum dar. Jede Zelle repräsentiert eine mögliche Verschiebung von Ladeleistungen über einen Zeitraum von 15 Minuten.")
-    st.write("Die x-Achse beschreibt den Zeitpunkt zu dem für den Wert der Verschiebung entladen wird.")
-    st.write("Die y-Achse beschreibt den Zeitpunkt zu dem für den Wert der Verschiebung geladen wird.")
+    st.write("Die x-Achse beschreibt die Zeitpunkte zu denen für die Werte der Verschiebungen entladen wird.")
+    st.write("Die y-Achse beschreibt die Zeitpunkte zu denen für die Werte der Verschiebungen geladen wird.")
     st.write("Die Farbe einer Zelle beschreibt den wirtschaftlichen Nutzen der Verschiebung.")
-    st.write("Die Zelle mit dem größten wirtschaftlichen Nutzen ist zu Beginn bereits ausgewählt und mit einem roten Rechteck umrahmt. Sie können innerhalb der Heatmap eine beliebige Zelle wählen, welche anschließend den Fahrpan anpasst.")
+    st.write("Die Zelle mit dem größten wirtschaftlichen Nutzen ist zu Beginn bereits ausgewählt und mit einem roten Rechteck umrahmt. Sie können innerhalb der Heatmap per Mausklick eine beliebige Zelle wählen, welche anschließend den Fahrpan anpasst.")
+    st.write("Durch das Bewegen der Maus über eine Zelle erhalten Sie Informationen zu der jeweiligen Flexibilität.")
     st.write("5. Fahrplananpassung")
     st.write("Die Fahrplananpassung zeigt die Auswirkungen der gewählten Flexibilität auf den anfangs ausgwewählten Baseline-Fahrplan. An dem angepassten Fahrplan können Veränderungen der Ladeleistungen und deren zeitliche Verschiebung abgelesen werden.")
 
@@ -80,18 +81,24 @@ if st.session_state.get('button_col_choose_schedule_button_2_pressed', False) or
     data_frame_vehicles = data_frame_vehicles.reindex(sorted(data_frame_vehicles.columns), axis=1)
 
     aggregated = data_frame_vehicles.sum()
-
+    
 
     quarter_hours = []
     quarter_labels = []
 
+    max_time = "12:00"
+
     for hour, value in zip(aggregated.index, aggregated.values):
-        h = int(hour[:2]) 
+        h = int(hour[:2])
         for minute in [0, 15, 30, 45]:
-            quarter_labels.append(f"{h:02d}:{minute:02d}")
+            label = f"{h:02d}:{minute:02d}"
+            if label > max_time:
+                break
+            quarter_labels.append(label)
             quarter_hours.append(value)
 
     aggregated_quarter = pd.Series(quarter_hours, index=quarter_labels)
+    st.write(aggregated_quarter)
 
     fig = go.Figure()
 
@@ -223,7 +230,7 @@ for entry in entries:
         for j in range(4):
             if increase_slot + i <= 46 and decrease_slot + j <= 46:
                 matrix[increase_slot + i, decrease_slot + j] = kW_value
-min_slot = min_hour
+min_slot = 0
 matrix = matrix[min_slot:, min_slot:]
 vehicle_naming_matrix = vehicle_naming_matrix[min_slot:, min_slot:]
 
@@ -291,7 +298,7 @@ if selected_forecast is not None:
     )
 
 
-    display_data = calculated_data_frame.replace(0, np.nan)
+    display_data = calculated_data_frame.replace(0, 0)
 
     flex_matrix_heatmap = px.imshow(
         display_data,
@@ -425,7 +432,7 @@ if selected_forecast is not None:
             line=dict(shape="hv", width=2, color="royalblue"), 
             fill="tozeroy",
             fillcolor="rgba(65, 105, 225, 0.2)",
-            name="Gesamt Ladeleistung",
+            name="Ladeleistung",
         ))
         
         highlight_color = "rgba(255, 140, 0, 0.5)"
