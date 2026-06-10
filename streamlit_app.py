@@ -99,16 +99,61 @@ if st.session_state.get('button_col_choose_schedule_button_2_pressed', False) or
 
     aggregated_quarter = pd.Series(quarter_hours, index=quarter_labels)
 
+
+    full_labels = [f"{h:02d}:{m:02d}" for h in range(24) for m in [0, 15, 30, 45]]
+    aggregated_quarter_full = pd.Series(0.0, index=full_labels)
+    aggregated_quarter_full.update(aggregated_quarter)
+
+    real_mask = aggregated_quarter_full.index.isin(aggregated_quarter.index)
+    real_data = aggregated_quarter_full.copy()
+    real_data[~real_mask] = None  
+
+    baseline_data = aggregated_quarter_full.copy()
+    baseline_data[real_mask] = None
+
+    aggregated_quarter_full = pd.Series(
+        data=0.0,
+        index=full_labels
+    )
+
+    aggregated_quarter_full.update(aggregated_quarter)
+
+
+    aggregated_quarter_full["24:00"] = 0.0
+
+    tick_vals = list(aggregated_quarter_full.index)  
+    tick_labels = [f"{h:02d}:00" if m == 0 else "" for h in range(24) for m in [0, 15, 30, 45]] + ["00:00"]
+
+
     fig = go.Figure()
 
     fig.add_trace(go.Scatter(
-        x=aggregated_quarter.index,
-        y=aggregated_quarter.values,
+        x=aggregated_quarter_full.index,
+        y=aggregated_quarter_full.values,
         mode="lines",
-        line=dict(shape="hv", width=2, color="royalblue"), 
+        line=dict(shape="hv", width=0, color="rgba(0,0,0,0)"), 
+        fill="tozeroy",
+        fillcolor="rgba(0, 0, 0, 0)",
+        name="Gesamt (0–24h)",
+        showlegend=False,
+        hoverinfo="skip",
+    ))
+
+    first_real = aggregated_quarter.index[0]
+    last_real = aggregated_quarter.index[-1]
+
+    extended_index = [first_real, *aggregated_quarter.index, last_real]
+    extended_values = [0, *aggregated_quarter.values, 0]
+
+    fig.add_trace(go.Scatter(
+        x=extended_index,
+        y=extended_values,
+        mode="lines",
+        line=dict(shape="hv", width=2.5, color="royalblue"),
         fill="tozeroy",
         fillcolor="rgba(65, 105, 225, 0.2)",
-        name="Gesamt Ladeleistung",
+        showlegend=False,
+        hoverinfo="skip",
     ))
 
     fig.add_hline(
@@ -118,6 +163,14 @@ if st.session_state.get('button_col_choose_schedule_button_2_pressed', False) or
         annotation_text="Ladelimit 20 kW",
         annotation_position="top left",
     )
+
+    fig.update_xaxes(
+        tickmode="array",
+        tickvals=tick_vals,
+        ticktext=tick_labels,
+    )
+            
+
 
     fig.update_layout(
         xaxis_title="Uhrzeit",
