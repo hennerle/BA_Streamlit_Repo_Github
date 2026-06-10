@@ -10,7 +10,11 @@ import altair as alt
 
 def create_chart(data, color="#1f77b4"):
     df = pd.DataFrame(data)
-    df["stunde"] = pd.to_datetime(df["stunde"], utc=True).dt.tz_localize(None)
+    df["stunde"] = (
+        pd.to_datetime(df["stunde"], utc=True)
+        .dt.tz_convert("Europe/Berlin")
+        .dt.tz_localize(None)
+    )
 
     chart = (
         alt.Chart(df)

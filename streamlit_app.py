@@ -98,7 +98,6 @@ if st.session_state.get('button_col_choose_schedule_button_2_pressed', False) or
             quarter_hours.append(value)
 
     aggregated_quarter = pd.Series(quarter_hours, index=quarter_labels)
-    st.write(aggregated_quarter)
 
     fig = go.Figure()
 
