@@ -36,7 +36,6 @@
                     var yi = currentTimes.indexOf(pt.y);
                     if (xi < 0 || yi < 0) return;
 
-                    // 2×2-Rechteck: aktuelle Zelle + rechts + unten + unten-rechts
                     Plotly.relayout(plotDiv, {
                         shapes: currentBaseShapes.concat([{
                             type: "rect",

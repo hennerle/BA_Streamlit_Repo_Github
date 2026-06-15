@@ -576,13 +576,15 @@ if st.session_state["zoomed_in_state"]:
             name="Ladeleistung",
         ))
 
-        first_real = aggregated_quarter.index[0]
-        last_real = aggregated_quarter.index[-1]
+        aq_index_set = set(aggregated_quarter.index)
 
-        extended_index = [*x_vals]
-        extended_values = [*y_vals]
-        st.write("exteneded vals:")
-        st.write(extended_values)
+        filtered = [(x, y) for x, y in zip(x_vals, y_vals) if x in aq_index_set]
+
+        x_vals_without_zeros = [p[0] for p in filtered]
+        y_vals_without_zeros = [p[1] for p in filtered]
+
+        extended_index = [*x_vals_without_zeros, x_vals_without_zeros[-1]]
+        extended_values = [*y_vals_without_zeros, 0]
         fig.add_trace(go.Scatter(
             x=extended_index,
             y=extended_values,
@@ -593,16 +595,33 @@ if st.session_state["zoomed_in_state"]:
             showlegend=False,
             hoverinfo="skip",
         ))
-        highlight_color = "rgba(255, 140, 0, 0.5)"
-        highlight_line = "darkorange"
-
         if st.session_state.get("last_clicked_cell_data"):
+            st.write("TAZ")
+            fig.data = fig.data[:-1]
+
+            fig.add_trace(go.Scatter(
+                x=extended_index,
+                y=extended_values,
+                mode="lines",
+                line=dict(shape="hv", width=2.5, color="royalblue"),
+                fill="tozeroy",
+                fillcolor="rgba(65, 105, 225, 0.2)",
+                showlegend=False,
+                hoverinfo="skip",
+            ))
             fig.add_trace(go.Scatter(
                 x=[x_vals[highlight_charge], x_vals[highlight_charge], x_vals[highlight_charge+1], x_vals[highlight_charge+1]],
                 y=[unchanged_pairs[highlight_charge][1], y_vals[highlight_charge], y_vals[highlight_charge], unchanged_pairs[highlight_charge][1]],
                 fill="toself",
-                fillcolor=highlight_color,
-                line=dict(color=highlight_line, width=2),
+                fillcolor="rgba(65, 105, 225, 0.2)",
+                fillpattern=dict(
+                    shape="/",            
+                    fgcolor="royalblue",
+                    bgcolor="rgba(0,0,0,0)",
+                    size=8,
+                    solidity=0.4
+                ),
+                line=dict(color="royalblue", width=2, dash="dot"),
                 mode="lines",
                 name="Änderung des Ladeplans",
                 showlegend=False,  
@@ -611,8 +630,15 @@ if st.session_state["zoomed_in_state"]:
                 x=[x_vals[highlight_discharge], x_vals[highlight_discharge], x_vals[highlight_discharge+1], x_vals[highlight_discharge+1]],
                 y=[unchanged_pairs[highlight_discharge][1], y_vals[highlight_discharge], y_vals[highlight_discharge], unchanged_pairs[highlight_discharge][1]],
                 fill="toself",
-                fillcolor=highlight_color,
-                line=dict(color=highlight_line, width=2),
+                fillcolor="rgba(65, 105, 225, 0.2)",
+                fillpattern=dict(
+                    shape="/",           
+                    fgcolor="royalblue",
+                    bgcolor="rgba(0,0,0,0)",
+                    size=8,
+                    solidity=0.4
+                ),
+                line=dict(color="royalblue", width=2, dash="dot"),
                 mode="lines",
                 name="Änderung des Ladeplans",
                 showlegend=True,
