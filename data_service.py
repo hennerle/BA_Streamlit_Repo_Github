@@ -49,4 +49,4 @@ def create_matrix_from_json():
         matrix[increaseTimeEntry.hour, decreaseTimeEntry.hour] = kW
     
     return matrix
-    
+

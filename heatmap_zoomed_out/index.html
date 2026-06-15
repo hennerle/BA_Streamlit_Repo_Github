@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <div id="plot"></div>
+    <script>
+        function toStreamlit(type, data) {
+            window.parent.postMessage(
+                Object.assign({ isStreamlitMessage: true, type: type }, data), "*"
+            );
+        }
+
+        var plotDiv = document.getElementById("plot");
+        var currentBaseShapes = [];
+        var currentTimes = [];
+
+        function renderWithArgs(args) {
+            var figData = JSON.parse(args.fig_json);
+            currentTimes  = args.times;
+            currentBaseShapes = JSON.parse(JSON.stringify(figData.layout.shapes || []));
+
+            plotDiv.style.height = (args.height || 600) + "px";
+            Plotly.react(plotDiv, figData.data, figData.layout, { responsive: true });
+
+            if (!plotDiv._listenersAttached) {
+                plotDiv._listenersAttached = true;
+
+                plotDiv.on("plotly_hover", function(data) {
+                    var pt = data.points[0];
+                    var xi = currentTimes.indexOf(pt.x);
+                    var yi = currentTimes.indexOf(pt.y);
+                    if (xi < 0 || yi < 0) return;
+
+                    // 2×2-Rechteck: aktuelle Zelle + rechts + unten + unten-rechts
+                    Plotly.relayout(plotDiv, {
+                        shapes: currentBaseShapes.concat([{
+                            type: "rect",
+                            x0: xi - 0.5, x1: xi + 1.5,
+                            y0: yi - 0.5, y1: yi + 1.5,
+                            line: { color: "black", width: 2 },
+                            fillcolor: "rgba(0,0,0,0)"
+                        }])
+                    });
+                });
+
+                plotDiv.on("plotly_unhover", function() {
+                    Plotly.relayout(plotDiv, { shapes: currentBaseShapes });
+                });
+
+                plotDiv.on("plotly_click", function(data) {
+                    var pt = data.points[0];
+                    toStreamlit("streamlit:setComponentValue", {
+                        value: { x: pt.x, y: pt.y },
+                        dataType: "json"
+                    });
+                });
+            }
+
+            toStreamlit("streamlit:setFrameHeight", { height: (args.height || 600) + 10 });
+        }
+
+        window.addEventListener("message", function(event) {
+            if (event.data.type === "streamlit:render") {
+                renderWithArgs(event.data.args);
+            }
+        });
+
+        toStreamlit("streamlit:componentReady", { apiVersion: 1 });
+    </script>
+</body>
+</html>
