@@ -237,6 +237,7 @@ with col1:
             st.session_state["zoomed_in_state"] = False
             st.session_state["heatmap_click"] = []
             st.session_state["last_clicked_cell_data"] = []
+            st.session_state["selected_cell"] = []
             st.session_state['button_b_pressed'] = False
             st.session_state['button_c_pressed'] = False
             st.session_state['button_a_pressed'] = True
@@ -247,6 +248,7 @@ with col1:
             st.session_state["zoomed_in_state"] = False
             st.session_state["heatmap_click"] = []
             st.session_state["last_clicked_cell_data"] = []
+            st.session_state["selected_cell"] = []
             st.session_state['button_a_pressed'] = False
             st.session_state['button_c_pressed'] = False            
             st.session_state['button_b_pressed'] = True
@@ -256,6 +258,7 @@ with col1:
             st.session_state["zoomed_in_state"] = False
             st.session_state["heatmap_click"] = []
             st.session_state["last_clicked_cell_data"] = []
+            st.session_state["selected_cell"] = []
             st.session_state['button_a_pressed'] = False
             st.session_state['button_b_pressed'] = False
             st.session_state['button_c_pressed'] = True
@@ -379,6 +382,7 @@ if flex_data:
                     st.session_state["zoomed_in_state"] = False
                     st.session_state["heatmap_click"] = []
                     st.session_state["last_clicked_cell_data"] = []
+                    st.session_state["selected_cell"] = []
                     st.rerun()
 
         x_idx_zoomed_out, y_idx_zoomed_out = st.session_state["selected_cell_zoomed_out"]
@@ -523,7 +527,7 @@ if flex_data:
                 color = pc.sample_colorscale("RdYlGn", [norm])[0]
                 return color
             
-            if "selected_cell" in st.session_state:
+            if st.session_state.get("selected_cell"):
                 x_idx, y_idx = st.session_state["selected_cell"]
                 flex_matrix_heatmap_zoomed_in.add_shape(
                     type="rect",
@@ -804,7 +808,7 @@ if flex_data:
             @st.fragment
             def heatmap_with_click_zoomed_out():
 
-                if "selected_cell" in st.session_state:
+                if st.session_state.get("selected_cell"):
                     x_idx, y_idx = st.session_state["selected_cell"]
                     flex_matrix_heatmap_zoomed_out.add_shape(
                         type="rect",
