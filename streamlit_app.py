@@ -51,11 +51,12 @@ with st.expander("Hinweise zu den Elementen und zur Verwendung des Dashboards", 
     st.write("2. Strompreisprognose auswählen")
     st.write("Wählen Sie anschließend die Strompreisprognose aus. Die dargestellten Preise Orientieren sich an historischen Day-Ahead-Strompreisen und haben Einfluss auf die Zellen der Heatmap Flex-Matrix bezüglich der wirtschaftlichen Erträge.")
     st.write("3. Flexibilitätsraum/Flex-Matrix")
-    st.write("Die Heatmap stellt den Flexibilitätsraum dar. Jede Zelle repräsentiert eine mögliche Verschiebung von Ladeleistungen über einen Zeitraum von 15 Minuten.")
+    st.write("Die Heatmap stellt den Flexibilitätsraum dar. Jede Zelle repräsentiert eine mögliche Verschiebung von Ladeleistungen über einen Zeitraum von einer Stunde.")
+    st.write("Durch Anklicken einer Zelle öffnet sich die Zoom-Ansicht des gewählten 2×2-Stunden-Rasters, aufgeteilt in 8×8 Felder je 15 Minuten.")
     st.write("Die x-Achse beschreibt die Zeitpunkte zu denen für die Werte der Verschiebungen entladen wird.")
     st.write("Die y-Achse beschreibt die Zeitpunkte zu denen für die Werte der Verschiebungen geladen wird.")
     st.write("Die Farbe einer Zelle beschreibt den wirtschaftlichen Nutzen der Verschiebung.")
-    st.write("Die Zelle mit dem größten wirtschaftlichen Nutzen ist zu Beginn bereits ausgewählt und mit einem roten Rechteck umrahmt. Sie können innerhalb der Heatmap per Mausklick eine beliebige Zelle wählen, welche anschließend den Fahrpan anpasst.")
+    st.write("Die Zelle mit dem größten wirtschaftlichen Nutzen ist zu Beginn mit einem roten Rechteck umrahmt. Sie können innerhalb der Zoom-Ansicht der Heatmap per Mausklick eine beliebige Zelle wählen, welche anschließend den Fahrpan anpasst.")
     st.write("Durch das Bewegen der Maus über eine Zelle erhalten Sie Informationen zu der jeweiligen Flexibilität.")
     st.write("5. Fahrplananpassung")
     st.write("Die Fahrplananpassung zeigt die Auswirkungen der gewählten Flexibilität auf den anfangs ausgwewählten Baseline-Fahrplan. An dem angepassten Fahrplan können Veränderungen der Ladeleistungen und deren zeitliche Verschiebung abgelesen werden.")
@@ -728,10 +729,7 @@ if flex_data:
                         calculated_energy_cost_zoomed_out[i, j] = (preis_laden * (wert)) * (-1) + preis_entladen * (wert)
                         cell_text_zoomed_out[i, j] = f"{calculated_energy_cost_zoomed_out[i, j]:.2f}€"
                         hover_data_zoomed_out[i, j] = (
-                            f"Laden: {min_hour_zoomed_out + i :02d}:00({preis_laden:.3f} €/kWh)<br>"
-                            f"Entladen: {min_hour_zoomed_out + j:02d}:00({preis_entladen:.3f} €/kWh)<br>"
-                            f"Ladeleistung: {wert:.2f} kW<br>"
-                            f"Ertrag: {calculated_energy_cost_zoomed_out[i, j]:.3f} €<br>"
+                            f"Zelle auswählen für Zoom-Ansicht"
                         )
                     else:
                         cell_text_zoomed_out[i, j] = ""
