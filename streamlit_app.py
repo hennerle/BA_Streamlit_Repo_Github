@@ -607,6 +607,8 @@ if flex_data:
                 fill="tozeroy",
                 fillcolor="rgba(0, 0, 0, 0)",
                 name="Ladeleistung",
+                showlegend=False,
+                hoverinfo="skip",
             ))
 
             aq_index_set = set(aggregated_quarter.index)
