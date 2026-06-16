@@ -842,7 +842,7 @@
                     "deliveryEnd": "2025-09-02T03:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -878,7 +878,7 @@
                     "deliveryEnd": "2025-09-02T04:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -914,7 +914,7 @@
                     "deliveryEnd": "2025-09-02T05:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -950,7 +950,7 @@
                     "deliveryEnd": "2025-09-02T06:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1094,7 +1094,7 @@
                     "deliveryEnd": "2025-09-02T03:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1130,7 +1130,7 @@
                     "deliveryEnd": "2025-09-02T04:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1166,7 +1166,7 @@
                     "deliveryEnd": "2025-09-02T05:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1202,7 +1202,7 @@
                     "deliveryEnd": "2025-09-02T06:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1238,7 +1238,7 @@
                     "deliveryEnd": "2025-09-02T07:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1256,7 +1256,7 @@
                     "deliveryEnd": "2025-09-02T08:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1382,7 +1382,7 @@
                     "deliveryEnd": "2025-09-02T03:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1418,7 +1418,7 @@
                     "deliveryEnd": "2025-09-02T04:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1454,7 +1454,7 @@
                     "deliveryEnd": "2025-09-02T05:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1490,7 +1490,7 @@
                     "deliveryEnd": "2025-09-02T06:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1526,7 +1526,7 @@
                     "deliveryEnd": "2025-09-02T07:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1544,7 +1544,7 @@
                     "deliveryEnd": "2025-09-02T09:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1562,7 +1562,7 @@
                     "deliveryEnd": "2025-09-02T08:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1580,7 +1580,7 @@
                     "deliveryEnd": "2025-09-02T09:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1868,7 +1868,7 @@
                     "deliveryEnd": "2025-09-02T10:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1904,7 +1904,7 @@
                     "deliveryEnd": "2025-09-02T10:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {
@@ -1940,7 +1940,7 @@
                     "deliveryEnd": "2025-09-02T10:00:00+00:00"
                 },
                 "quantity": {
-                    "value": 10.0,
+                    "value": 20.0,
                     "unit": "kW"
                 },
                 "cost": {

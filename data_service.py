@@ -14,6 +14,9 @@ def get_vehicle_schedule_2_json():
 def get_flex_message_json():
     return json.load(open("flex_message.json"))
 
+def get_flex_message_2_json():
+    return json.load(open("flex_message_2.json"))
+
 def get_energy_forecast_A():
     return json.load(open("energiepreisprognose_a.json"))
 
