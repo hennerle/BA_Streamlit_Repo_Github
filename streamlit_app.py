@@ -69,6 +69,7 @@ with col1:
         if st.button("Baseline-Fahrplan Option 1", use_container_width=True):
             st.session_state["zoomed_in_state"] = False
             st.session_state["last_clicked_cell_data"] = []
+            st.session_state["selected_cell"] = []
             st.session_state['schedule_button_chosen'] = False
             st.session_state['button_col_choose_schedule_button_2_pressed'] = False
             st.session_state['button_col_choose_schedule_button_1_pressed'] = True
@@ -76,6 +77,7 @@ with col1:
         if st.button("Baseline-Fahrplan Option 2", use_container_width=True):
             st.session_state["zoomed_in_state"] = False
             st.session_state["last_clicked_cell_data"] = []
+            st.session_state["selected_cell"] = []
             st.session_state['schedule_button_chosen'] = False
             st.session_state['button_col_choose_schedule_button_1_pressed'] = False
             st.session_state['button_col_choose_schedule_button_2_pressed'] = True    
@@ -545,7 +547,7 @@ if flex_data:
                 select_event=False,
                 override_height=600,
                 override_width="100%",
-                key="heatmap_click",
+                key=f"heatmap_click_{st.session_state.get('selected_schedule', 'default')}",
             )
 
             if clicked:
@@ -708,7 +710,6 @@ if flex_data:
             heatmap_with_click()
             st.text("Abbildung 2: Darstellung der Flex-Optionen als Heatmap-Flexmatrix:")
     else:
-        st.write("HALLO2")
         if selected_forecast is not None:
             rows, cols = matrix_zoomed_out.shape
             highest_earning_flexmatrix_overall = 0
